@@ -1,0 +1,77 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+ReinforceLearn/
+venv/
+ENV/
+env/
+
+# PyTorch Model Files (large)
+# *.pt
+*.pth
+
+# Training Output Directories
+test_phase*/
+long_train_phase*/
+# long_train_*/
+# long_train_*/models/*.pt
+
+analysis_*/
+visualization_*/
+0_LogBAK/
+
+# Temporary files
+*.log
+*.tmp
+*.bak
+*.swp
+*~
+
+# IDE
+.vscode/
+.idea/
+*.sublime-*
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# Data files
+*.csv
+*.json
+!config.yaml
+
+# Images (keep only key documentation images)
+*.png
+!long_train_20k/learning_curves_20k.png
+!long_train_20k/action_analysis_20k.png
+
+# Documentation backups
+*_backup.md
+Phase3_Plan.md
+README_phase1-2.md

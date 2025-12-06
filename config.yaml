@@ -1,0 +1,110 @@
+# DQN Bridge Maintenance Configuration
+# All hyperparameters and MDP constants
+
+# ===== MDP Parameters =====
+mdp:
+  gamma: 0.95              # Discount factor for future rewards
+  horizon_years: 30        # Episode length (planning horizon)
+  cost_lambda: 0.001       # Cost penalty scaling (per USD thousand)
+  
+  # State definitions (for reference)
+  states:
+    Good: [7, 8, 9]        # NBI ratings
+    Fair: [5, 6]
+    Poor: [0, 1, 2, 3, 4]
+
+# ===== Training Parameters =====
+training:
+  num_episodes: 20000       # Total training episodes
+  learning_rate: 0.0015    # Adam optimizer learning rate
+  
+  # Exploration schedule
+  epsilon_start: 1.0       # Initial exploration rate
+  epsilon_end: 0.1         # Final exploration rate
+  epsilon_decay_episodes: 20000  # Linear decay over N episodes
+  
+  # Experience replay
+  buffer_capacity: 10000   # Replay buffer size
+  batch_size: 64           # Minibatch size for optimization
+  
+  # Target network sync
+  target_sync_steps: 500   # Update target network every N steps
+  
+  # Random seed
+  seed: 42
+  
+  # Device
+  device: "cuda"           # "cpu" or "cuda" (auto-fallback to cpu if cuda unavailable)
+
+# ===== Network Architecture =====
+network:
+  n_states: 3              # Input dimension (one-hot states)
+  n_actions: 6             # Output dimension (Q-values per action)
+  hidden_layers: [64, 128, 64]  # MLP architecture
+
+# ===== Action Costs (USD thousands) =====
+# From NBI historical data
+action_costs:
+  None: 0.0
+  Work31: 2279.69          # Major rehabilitation
+  Work33: 1018.62          # Rehabilitation
+  Work34: 766.76           # Deck work
+  Work35: 1005.71          # Deck replacement
+  Work38: 3126.26          # Widening
+
+# ===== Transition Matrices =====
+# P[action][from_state][to_state]
+# Derived from NBI data in research paper
+transitions:
+  None:  # Action 0
+    - [0.99, 0.01, 0.00]   # from Good
+    - [0.00, 0.98, 0.02]   # from Fair
+    - [0.00, 0.00, 1.00]   # from Poor
+  
+  Work31:  # Action 1 (major rehab)
+    - [0.87, 0.05, 0.08]
+    - [0.02, 0.97, 0.01]
+    - [0.21, 0.10, 0.68]
+  
+  Work33:  # Action 2 (rehab - same as None in data)
+    - [0.99, 0.01, 0.00]
+    - [0.00, 0.98, 0.02]
+    - [0.00, 0.00, 1.00]
+  
+  Work34:  # Action 3 (deck work)
+    - [0.87, 0.13, 0.00]
+    - [0.03, 0.97, 0.00]
+    - [0.00, 0.00, 1.00]
+  
+  Work35:  # Action 4 (deck replacement)
+    - [0.95, 0.05, 0.00]
+    - [0.02, 0.97, 0.01]
+    - [0.06, 0.20, 0.74]
+  
+  Work38:  # Action 5 (widening)
+    - [0.90, 0.08, 0.02]
+    - [0.02, 0.97, 0.01]
+    - [0.00, 0.17, 0.83]
+
+# ===== Health Reward Table =====
+# R[from_state][to_state]
+# Note: These values require expert calibration in production
+health_rewards:
+  # from Good to [Good, Fair, Poor]
+  - [3, -1, -3]
+  # from Fair to [Good, Fair, Poor]
+  - [2,  0, -2]
+  # from Poor to [Good, Fair, Poor]
+  - [5,  2, -1]
+
+# ===== Validation Parameters =====
+validation:
+  monte_carlo_runs: 100    # Simulations per initial state
+  plot_window: 100         # Smoothing window for training curve
+  
+# ===== Output Settings =====
+output:
+  model_dir: "outputs/models"
+  plot_dir: "outputs/plots"
+  log_dir: "outputs/logs"
+  save_frequency: 500      # Save model every N episodes
